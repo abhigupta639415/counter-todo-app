@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counter & To-Do</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section aria-labelledby="counter-title">
+      <h1 id="counter-title">Counter</h1>
+      <output id="count" aria-live="polite">0</output>
+      <div class="row">
+        <button id="decrement" type="button" aria-label="Decrease">−</button>
+        <button id="reset" type="button">Reset</button>
+        <button id="increment" type="button" aria-label="Increase">+</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="todo-title">
+      <h1 id="todo-title">To-Do List</h1>
+      <form id="todo-form" class="row">
+        <input id="todo-input" type="text" placeholder="Add a task" aria-label="New task" maxlength="200" autocomplete="off">
+        <button type="submit">Add</button>
+      </form>
+      <ul id="todo-list"></ul>
+      <p id="todo-status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
