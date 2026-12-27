@@ -13,7 +13,7 @@ A small web app with a counter and a to-do list, built with plain HTML, CSS and 
 - Delete a task
 - See how many tasks are done
 
-Data is kept in memory, so refreshing the page clears the counter and the list.
+The counter and tasks are saved in your browser (`localStorage`), so they are still there after a refresh or after closing the browser. They stay in that one browser and are not synced between devices. If the browser blocks storage, the app still works but starts fresh each time.
 
 ## Run it
 

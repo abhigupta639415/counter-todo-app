@@ -1,10 +1,48 @@
+// ---------- Saved data ----------
+// localStorage can be blocked or full (e.g. some private modes). The app then
+// still works, but starts fresh after a refresh.
+function load(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Nothing to do: the data stays in memory until the page is closed.
+  }
+}
+
+const COUNT_KEY = "counter-todo-app.count";
+const TODOS_KEY = "counter-todo-app.todos";
+
+// Ignore anything that isn't in the shape this app saves.
+function loadCount() {
+  const saved = load(COUNT_KEY);
+  return Number.isSafeInteger(saved) ? saved : 0;
+}
+
+function loadTodos() {
+  const saved = load(TODOS_KEY);
+  if (!Array.isArray(saved)) return [];
+  return saved
+    .filter((todo) => todo && typeof todo.text === "string")
+    .map((todo, index) => ({ id: index + 1, text: todo.text, done: todo.done === true }));
+}
+
 // ---------- Counter ----------
 const countEl = document.getElementById("count");
-let count = 0;
+let count = loadCount();
+countEl.textContent = count;
 
 function setCount(value) {
   count = value;
   countEl.textContent = count;
+  save(COUNT_KEY, count);
 }
 
 document.getElementById("increment").addEventListener("click", () => setCount(count + 1));
@@ -17,24 +55,27 @@ const input = document.getElementById("todo-input");
 const list = document.getElementById("todo-list");
 const statusEl = document.getElementById("todo-status");
 
-let todos = []; // { id, text, done }
-let nextId = 1;
+let todos = loadTodos(); // { id, text, done }
+let nextId = todos.length + 1;
 
-function addTodo(text) {
-  todos.push({ id: nextId++, text, done: false });
+function setTodos(value) {
+  todos = value;
+  save(TODOS_KEY, todos);
   render();
 }
 
+function addTodo(text) {
+  setTodos([...todos, { id: nextId++, text, done: false }]);
+}
+
 function toggleTodo(id) {
-  todos = todos.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo));
-  render();
+  setTodos(todos.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)));
   // render() rebuilds the list, so return keyboard focus to the same checkbox.
   list.querySelector(`[data-id="${id}"] input`).focus();
 }
 
 function deleteTodo(id) {
-  todos = todos.filter((todo) => todo.id !== id);
-  render();
+  setTodos(todos.filter((todo) => todo.id !== id));
   input.focus();
 }
 
